@@ -27,9 +27,9 @@ def render_landing() -> str:
       </div>
       <div class="nav-actions">
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme">◐</button>
-        <a class="btn btn-outline app-route" href="./login" target="_top">Login</a>
-        <a class="btn btn-primary app-route" href="./signup" target="_top">Sign up</a>
-        <a class="btn btn-accent app-route" href="./dashboard?demo=1" target="_top">Try Demo</a>
+        <a class="btn btn-outline app-route" href="/login" target="_blank" rel="noopener">Login</a>
+        <a class="btn btn-primary app-route" href="/signup" target="_blank" rel="noopener">Sign up</a>
+        <a class="btn btn-accent app-route" href="/dashboard?demo=1" target="_blank" rel="noopener">Try Demo</a>
       </div>
       <label class="menu-label" for="mobile-menu" aria-label="Open menu">☰</label>
     </div>
@@ -43,8 +43,8 @@ def render_landing() -> str:
           <h1>Be ready when the question comes.</h1>
           <p class="hero-copy">Turn your resume into focused interview practice. Ask better questions, see clearer gaps, and build answers that show real experience.</p>
           <div class="hero-actions">
-            <a class="btn btn-accent app-route" href="./dashboard?demo=1" target="_top">Try Demo →</a>
-            <a class="btn btn-primary app-route" href="./login" target="_top">Login</a>
+            <a class="btn btn-accent app-route" href="/dashboard?demo=1" target="_blank" rel="noopener">Try Demo →</a>
+            <a class="btn btn-primary app-route" href="/login" target="_blank" rel="noopener">Login</a>
             <a class="btn btn-outline" href="#how">See how it works</a>
           </div>
           <div class="micro">Choose a role. Upload a resume. Begin.</div>
@@ -171,7 +171,7 @@ def render_landing() -> str:
     <section class="cta">
       <div class="wrap cta-box">
         <h2>Make the next answer clearer.</h2>
-        <a class="btn btn-accent app-route" href="./dashboard?demo=1" target="_top">Try Demo →</a>
+        <a class="btn btn-accent app-route" href="/dashboard?demo=1" target="_blank" rel="noopener">Try Demo →</a>
       </div>
     </section>
   </main>
@@ -182,7 +182,7 @@ def render_landing() -> str:
         <div><div class="brand"><span class="brand-mark">AI</span><span>AI Interviewer</span></div><p>Practice with context.</p></div>
         <div><h4>Product</h4><a href="#features">Features</a><a href="#how">How it works</a><a href="#scorecard">Scorecard</a></div>
         <div><h4>Resources</h4><a href="#faq">FAQ</a><a href="#top">About</a></div>
-        <div><h4>Account</h4><a class="app-route" href="./login" target="_top">Login</a><a class="app-route" href="./signup" target="_top">Sign up</a><a class="app-route" href="./dashboard?demo=1" target="_top">Try Demo</a></div>
+        <div><h4>Account</h4><a class="app-route" href="/login" target="_blank" rel="noopener">Login</a><a class="app-route" href="/signup" target="_blank" rel="noopener">Sign up</a><a class="app-route" href="/dashboard?demo=1" target="_blank" rel="noopener">Try Demo</a></div>
       </div>
       <div class="copyright"><span>© 2026 AI Interviewer</span><span>Practice responsibly.</span></div>
     </div>
@@ -201,12 +201,11 @@ def render_landing() -> str:
   document.querySelectorAll('.app-route').forEach(function(link){{
     link.addEventListener('click',function(event){{
       event.preventDefault();
-      const destination = new URL(link.getAttribute('href'), window.top.location.href);
+      const destination = new URL(link.getAttribute('href'), window.location.origin);
       if(destination.searchParams.get('demo') === '1') {{
         destination.searchParams.set('entry', String(Date.now()));
       }}
-      try {{ window.top.location.assign(destination.href); }}
-      catch(e) {{ window.parent.location.assign(destination.href); }}
+      window.open(destination.href, '_blank', 'noopener,noreferrer');
     }});
   }});
 }})();
