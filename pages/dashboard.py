@@ -80,7 +80,12 @@ if not authenticated:
 load_dotenv()
 
 # Configure the browser tab and use a centered, narrow page layout.
-st.set_page_config(page_title="AI Interviewer", page_icon=VARSHA_AVATAR, layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(
+    page_title="AI Interviewer",
+    page_icon="assets/varsha-avatar.svg",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 
 dashboard_theme = Path(__file__).resolve().parents[1] / "dashboard_theme.css"
 st.markdown(f"<style>{dashboard_theme.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
