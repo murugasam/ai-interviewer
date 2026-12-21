@@ -1,6 +1,4 @@
 import streamlit as st
-import streamlit.components.v1 as components
-
 from landing_page import render_landing
 
 
@@ -36,4 +34,4 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-components.html(render_landing(), height=5900, scrolling=True)
+st.iframe(render_landing(), width="stretch", height="content", tab_index=0)
