@@ -139,18 +139,30 @@ html, body,
 
 [data-testid="stChatInput"] {
     max-width: 760px !important;
-    width: 50% !important;
-    min-width: 620px;
-    left: 50% !important;
-    transform: translateX(-50%);
-    border: 2px solid #2457D6 !important;
-    border-radius: 14px !important;
-    background: #FFFFFF !important;
+    width: 100% !important;
+    min-width: 0;
+    left: auto !important;
+    transform: none;
+    border: 1.5px solid #C9D4E8 !important;
+    border-radius: 22px !important;
+    background: #F8FAFE !important;
+    box-shadow: 0 8px 28px rgba(36,87,214,.14);
 }
 
 [data-testid="stChatInput"] textarea {
     color: #111827 !important;
-    background: #FFFFFF !important;
+    background: #F8FAFE !important;
+    font-size: 15px !important;
+}
+
+[data-testid="stChatInput"] [data-testid="stChatInputSubmitButton"] {
+    background: #2457D6 !important;
+    color: #FFFFFF !important;
+    border-radius: 50% !important;
+}
+
+[data-testid="stChatInput"] [data-testid="stChatInputSubmitButton"] svg {
+    color: #FFFFFF !important;
 }
 
 [data-testid="stButton"] button {
@@ -243,12 +255,10 @@ h1, h2, h3, h4,
         max-width: 88%;
     }
     [data-testid="stChatInput"] {
-        left: 0 !important;
+        left: auto !important;
         transform: none;
-    }
-    .dashboard-topbar {
-        border-radius: 0 0 12px 12px;
-        padding: 10px 12px;
+        width: 100% !important;
+        min-width: 0;
     }
 }
 

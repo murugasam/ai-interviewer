@@ -90,23 +90,6 @@ st.set_page_config(
 dashboard_theme = Path(__file__).resolve().parents[1] / "dashboard_theme.css"
 st.markdown(f"<style>{dashboard_theme.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
 
-st.markdown(
-    """
-    <div class="dashboard-topbar">
-      <div class="dashboard-brand">
-        <span class="dashboard-brand-mark">AI</span>
-        <span>AI Interviewer</span>
-      </div>
-      <div class="dashboard-account">
-        <a href="/login" target="_top">Login</a>
-        <a href="/signup" target="_top">Sign up</a>
-        <a class="primary" href="/" target="_top">Website</a>
-      </div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
 # Layout CSS: Streamlit renders these rules inside browser <div> containers.
 # .block-container controls the portrait-width content area.
 # [data-testid="stChatMessage"] keeps chat bubbles inside that width.
@@ -115,19 +98,20 @@ st.markdown(
 st.markdown(
     """
     <style>
-    /* Main Streamlit content column; 540px gives a portrait/chat-app feel. */
+    /* Messenger content and composer sizing. */
     .block-container {
-        max-width: 540px;
-        padding-top: 1.25rem;
-        padding-bottom: 1.25rem;
+        max-width: 760px !important;
+        width: 50% !important;
+        min-width: 620px;
+        margin: 0 auto !important;
+        padding-top: 1.25rem !important;
+        padding-bottom: 7rem !important;
     }
-    /* Individual user/assistant chat-message rows. */
-    [data-testid="stChatMessage"] {
-        max-width: 100%;
-    }
-    /* Bottom chat-text composer. */
-    [data-testid="stChatInput"] {
-        max-width: 540px;
+    [data-testid="stBottomBlockContainer"] {
+        max-width: 760px !important;
+        width: 50% !important;
+        min-width: 620px;
+        margin: 0 auto !important;
     }
     h1 {
         font-size: 2rem !important;
@@ -141,6 +125,15 @@ st.markdown(
     [data-testid="stFileUploader"],
     [data-testid="stTextArea"] textarea {
         border-radius: 10px;
+    }
+    @media (max-width: 900px) {
+        .block-container,
+        [data-testid="stBottomBlockContainer"] {
+            max-width: 100% !important;
+            width: 100% !important;
+            min-width: 0;
+        }
+        .block-container { padding-left: 12px !important; padding-right: 12px !important; }
     }
     </style>
     """,
