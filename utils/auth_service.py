@@ -1,3 +1,4 @@
+from contextlib import closing
 import hashlib
 import hmac
 import secrets
@@ -68,14 +69,15 @@ def create_user(name: str, email: str, password: str) -> tuple[bool, str]:
     password_hash = _hash_password(password, salt)
 
     try:
-        with _connect() as connection:
-            connection.execute(
-                """
-                INSERT INTO users (name, email, password_hash, salt)
-                VALUES (?, ?, ?, ?)
-                """,
-                (name, email, password_hash, salt),
-            )
+        with closing(_connect()) as connection:
+            with connection:
+                connection.execute(
+                    """
+                    INSERT INTO users (name, email, password_hash, salt)
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    (name, email, password_hash, salt),
+                )
         return True, "Account created."
     except sqlite3.IntegrityError:
         return False, "An account already exists for this email."
@@ -83,7 +85,7 @@ def create_user(name: str, email: str, password: str) -> tuple[bool, str]:
 
 def authenticate(email: str, password: str):
     email = normalize_email(email)
-    with _connect() as connection:
+    with closing(_connect()) as connection:
         user = connection.execute(
             "SELECT * FROM users WHERE email = ?", (email,)
         ).fetchone()
@@ -101,30 +103,30 @@ def authenticate(email: str, password: str):
 
 def consume_demo(usage_key: str) -> tuple[bool, int]:
     usage_key = (usage_key or "session").strip() or "session"
-    with _connect() as connection:
-        row = connection.execute(
-            "SELECT used FROM demo_usage WHERE usage_key = ?", (usage_key,)
-        ).fetchone()
-        used = int(row["used"]) if row else 0
-        if used >= DEMO_LIMIT:
-            return False, used
-        used += 1
-        connection.execute(
-            """
-            INSERT INTO demo_usage (usage_key, used, updated_at)
-            VALUES (?, ?, CURRENT_TIMESTAMP)
-            ON CONFLICT(usage_key) DO UPDATE SET
-                used = excluded.used,
-                updated_at = CURRENT_TIMESTAMP
-            """,
-            (usage_key, used),
-        )
-        connection.commit()
+    with closing(_connect()) as connection:
+        with connection:
+            row = connection.execute(
+                "SELECT used FROM demo_usage WHERE usage_key = ?", (usage_key,)
+            ).fetchone()
+            used = int(row["used"]) if row else 0
+            if used >= DEMO_LIMIT:
+                return False, used
+            used += 1
+            connection.execute(
+                """
+                INSERT INTO demo_usage (usage_key, used, updated_at)
+                VALUES (?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(usage_key) DO UPDATE SET
+                    used = excluded.used,
+                    updated_at = CURRENT_TIMESTAMP
+                """,
+                (usage_key, used),
+            )
     return True, used
 
 
 def demo_usage(usage_key: str) -> int:
-    with _connect() as connection:
+    with closing(_connect()) as connection:
         row = connection.execute(
             "SELECT used FROM demo_usage WHERE usage_key = ?", (usage_key,)
         ).fetchone()

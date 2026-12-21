@@ -83,10 +83,20 @@ label, [data-testid="stWidgetLabel"] p {
 }
 
 [data-testid="stButton"] button[kind="primary"],
-[data-testid="stButton"] button[kind="primaryFormSubmit"] {
+[data-testid="stButton"] button[kind="primaryFormSubmit"],
+[data-testid="stFormSubmitButton"] button[kind="primary"],
+[data-testid="stFormSubmitButton"] button[kind="primaryFormSubmit"] {
     background: var(--primary-color) !important;
     color: #FFFFFF !important;
     border-color: var(--primary-color) !important;
+}
+
+[data-testid="stButton"] button[kind="primary"] *,
+[data-testid="stButton"] button[kind="primaryFormSubmit"] *,
+[data-testid="stFormSubmitButton"] button[kind="primary"] *,
+[data-testid="stFormSubmitButton"] button[kind="primaryFormSubmit"] * {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
 }
 
 [data-testid="stButton"] button:hover {

@@ -1,4 +1,5 @@
 import json
+import re
 from typing import Dict, List
 
 from groq import Groq
@@ -7,9 +8,17 @@ from groq import Groq
 # The Groq model and fallback models used for all chat and JSON requests.
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 FALLBACK_MODELS = (
-    "openai/gpt-oss-120b",
     "openai/gpt-oss-20b",
 )
+
+
+def _extract_json(raw: str) -> Dict:
+    """Parse JSON safely, stripping optional markdown code fences."""
+    text = (raw or "").strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text)
+        text = re.sub(r"\s*```$", "", text)
+    return json.loads(text)
 
 
 class GroqService:
@@ -75,7 +84,7 @@ class GroqService:
             response_format={"type": "json_object"},
         )
         try:
-            return json.loads(content)
+            return _extract_json(content)
         except json.JSONDecodeError:
             return {"summary": resume_text[:5000]}
 
@@ -167,7 +176,6 @@ class GroqService:
                 "complete": True,
             }
 
-        question_marks = response.count("?")
         question_starters = (
             "could you",
             "can you",
@@ -180,19 +188,29 @@ class GroqService:
             "how ",
             "which ",
         )
+        lower_response = response.lower()
         contains_question = "?" in response or any(
-            phrase in response.lower()
-            for phrase in question_starters
+            phrase in lower_response for phrase in question_starters
         )
-        if question_marks:
-            question_count += min(question_marks, max_questions - question_count)
-        elif contains_question:
+        if contains_question:
             question_count = min(question_count + 1, max_questions)
-        complete = any(
-            phrase in response.lower()
-            for phrase in ("conclude the interview", "thank you for your time")
+        complete = (
+            question_count >= max_questions
+            and any(
+                phrase in lower_response
+                for phrase in (
+                    "conclude the interview",
+                    "this concludes",
+                    "thank you for your time",
+                    "best of luck",
+                )
+            )
         )
-        return {"message": response, "question_count": question_count, "complete": complete}
+        return {
+            "message": response,
+            "question_count": question_count,
+            "complete": complete,
+        }
 
     def evaluate_interview(
         self, transcript: str, role: str, resume_summary: str
@@ -220,7 +238,7 @@ class GroqService:
             response_format={"type": "json_object"},
         )
         try:
-            report = json.loads(content)
+            report = _extract_json(content)
         except json.JSONDecodeError:
             retry = self._chat(
                 [
@@ -234,7 +252,7 @@ class GroqService:
                 response_format={"type": "json_object"},
             )
             try:
-                report = json.loads(retry)
+                report = _extract_json(retry)
             except json.JSONDecodeError as exc:
                 raise RuntimeError("The evaluator returned invalid JSON.") from exc
 

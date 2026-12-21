@@ -3,14 +3,7 @@ from pathlib import Path
 
 def render_landing() -> str:
     css = (Path(__file__).parent / "landing.css").read_text(encoding="utf-8")
-    return f"""<!doctype html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>{css}</style>
-</head>
-<body>
+    return f"""<style>{css}</style>
 <div id="landing">
   <nav class="nav">
     <input class="menu-check" id="mobile-menu" type="checkbox">
@@ -24,11 +17,13 @@ def render_landing() -> str:
         <a href="#how">How it works</a>
         <a href="#scorecard">Scorecard</a>
         <a href="#faq">FAQ</a>
+        <a class="mobile-auth app-route" href="/login">Login</a>
+        <a class="mobile-auth app-route" href="/signup">Sign up</a>
       </div>
       <div class="nav-actions">
-        <a class="btn btn-outline app-route" href="/login" target="_blank" rel="noopener">Login</a>
-        <a class="btn btn-primary app-route" href="/signup" target="_blank" rel="noopener">Sign up</a>
-        <a class="btn btn-accent app-route" href="/dashboard?demo=1" target="_blank" rel="noopener">Try Demo</a>
+        <a class="btn btn-outline app-route" href="/login">Login</a>
+        <a class="btn btn-primary app-route" href="/signup">Sign up</a>
+        <a class="btn btn-accent app-route" href="/dashboard?demo=1">Try Demo</a>
       </div>
       <label class="menu-label" for="mobile-menu" aria-label="Open menu">☰</label>
     </div>
@@ -42,8 +37,8 @@ def render_landing() -> str:
           <h1>Be ready when the question comes.</h1>
           <p class="hero-copy">Turn your resume into focused interview practice. Ask better questions, see clearer gaps, and build answers that show real experience.</p>
           <div class="hero-actions">
-            <a class="btn btn-accent app-route" href="/dashboard?demo=1" target="_blank" rel="noopener">Try Demo →</a>
-            <a class="btn btn-primary app-route" href="/login" target="_blank" rel="noopener">Login</a>
+            <a class="btn btn-accent app-route" href="/dashboard?demo=1">Try Demo →</a>
+            <a class="btn btn-primary app-route" href="/login">Login</a>
             <a class="btn btn-outline" href="#how">See how it works</a>
           </div>
           <div class="micro">Choose a role. Upload a resume. Begin.</div>
@@ -170,7 +165,7 @@ def render_landing() -> str:
     <section class="cta">
       <div class="wrap cta-box">
         <h2>Make the next answer clearer.</h2>
-        <a class="btn btn-accent app-route" href="/dashboard?demo=1" target="_blank" rel="noopener">Try Demo →</a>
+        <a class="btn btn-accent app-route" href="/dashboard?demo=1">Try Demo →</a>
       </div>
     </section>
   </main>
@@ -181,7 +176,7 @@ def render_landing() -> str:
         <div><div class="brand"><span class="brand-mark">AI</span><span>AI Interviewer</span></div><p>Practice with context.</p></div>
         <div><h4>Product</h4><a href="#features">Features</a><a href="#how">How it works</a><a href="#scorecard">Scorecard</a></div>
         <div><h4>Resources</h4><a href="#faq">FAQ</a><a href="#top">About</a></div>
-        <div><h4>Account</h4><a class="app-route" href="/login" target="_blank" rel="noopener">Login</a><a class="app-route" href="/signup" target="_blank" rel="noopener">Sign up</a><a class="app-route" href="/dashboard?demo=1" target="_blank" rel="noopener">Try Demo</a></div>
+        <div><h4>Account</h4><a class="app-route" href="/login">Login</a><a class="app-route" href="/signup">Sign up</a><a class="app-route" href="/dashboard?demo=1">Try Demo</a></div>
       </div>
       <div class="copyright"><span>© 2026 AI Interviewer</span><span>Practice responsibly.</span></div>
     </div>
@@ -189,13 +184,10 @@ def render_landing() -> str:
 </div>
 <script>
 (function(){{
-  const root=document.documentElement;
-  root.setAttribute('data-theme','light');
-  document.querySelectorAll('.app-route').forEach(function(link){{
+  document.querySelectorAll('#landing .app-route').forEach(function(link){{
     link.addEventListener('click',function(event){{
       event.preventDefault();
-      const origin = window.location.origin;
-      const destination = new URL(link.getAttribute('href'), origin);
+      const destination = new URL(link.getAttribute('href'), window.location.origin);
       if(destination.searchParams.get('demo') === '1') {{
         destination.searchParams.set('entry', String(Date.now()));
       }}
@@ -203,6 +195,4 @@ def render_landing() -> str:
     }});
   }});
 }})();
-</script>
-</body>
-</html>"""
+</script>"""
