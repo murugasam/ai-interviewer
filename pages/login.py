@@ -47,10 +47,10 @@ with left:
 with right:
     st.markdown(
         """
-        <div style="height:100%;border:2px solid #8aaaf5;border-radius:22px;
-        background:white;padding:34px;box-shadow:0 22px 70px rgba(35,73,150,.14);">
-        <h2 style="color:#15171d;margin-top:0;">Try it instantly</h2>
-        <p style="color:#545b69;line-height:1.65;">
+        <div style="height:100%;border:2px solid var(--border-color);border-radius:22px;
+        background:var(--card-background);padding:34px;box-shadow:0 22px 70px rgba(35,73,150,.14);">
+        <h2 style="color:var(--text-primary);margin-top:0;">Try it instantly</h2>
+        <p style="color:var(--text-secondary);line-height:1.65;">
         Explore the full interview workflow without creating an account.
         Demo access is limited to five uses.
         </p>

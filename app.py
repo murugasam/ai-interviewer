@@ -1,5 +1,6 @@
 import streamlit as st
 from landing_page import render_landing
+from theme import apply_theme
 
 
 st.set_page_config(
@@ -8,6 +9,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="collapsed",
 )
+
+apply_theme(show_toggle=True)
 
 st.markdown(
     """

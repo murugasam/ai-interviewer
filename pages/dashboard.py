@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 from utils.llm_service import GroqService
 from utils.resume_parser import parse_resume, resume_too_short
 from utils.auth_service import DEMO_LIMIT, consume_demo
+from theme import apply_theme
 
 
 def _demo_usage_key() -> str:
@@ -53,6 +54,7 @@ load_dotenv()
 
 # Configure the browser tab and use a centered, narrow page layout.
 st.set_page_config(page_title="AI Interview Coach", page_icon="🎤", layout="centered")
+apply_theme(show_toggle=True)
 
 # Layout CSS: Streamlit renders these rules inside browser <div> containers.
 # .block-container controls the portrait-width content area.
@@ -75,47 +77,6 @@ st.markdown(
     /* Bottom chat-text composer. */
     [data-testid="stChatInput"] {
         max-width: 540px;
-    }
-    /* Light theme (browser/system and Streamlit both in light mode). */
-    @media (prefers-color-scheme: light) {
-        [data-testid="stAppViewContainer"],
-        [data-testid="stMain"],
-        [data-testid="stHeader"] {
-            background: #f7f8fa;
-        }
-        [data-testid="stHeader"] {
-            background: rgba(247, 248, 250, 0.92);
-        }
-        [data-testid="stChatMessage"] {
-            background: #ffffff;
-            border: 1px solid #e8eaee;
-            border-radius: 14px;
-            padding: 0.15rem 0.55rem;
-        }
-    }
-
-    /* Dark theme (browser/system and Streamlit both in dark mode). */
-    @media (prefers-color-scheme: dark) {
-        [data-testid="stAppViewContainer"],
-        [data-testid="stMain"],
-        [data-testid="stHeader"] {
-            background: #0e1117;
-        }
-        [data-testid="stHeader"] {
-            background: rgba(14, 17, 23, 0.92);
-        }
-        [data-testid="stChatMessage"] {
-            background: #171b23;
-            border: 1px solid #292f3a;
-            border-radius: 14px;
-            padding: 0.15rem 0.55rem;
-        }
-        [data-testid="stExpander"],
-        [data-testid="stFileUploader"],
-        [data-testid="stTextInput"] input,
-        [data-testid="stTextArea"] textarea {
-            background: #171b23;
-        }
     }
     h1 {
         font-size: 2rem !important;

@@ -1,5 +1,7 @@
 import streamlit as st
 
+from theme import apply_theme
+
 
 def configure_auth_page(title: str) -> None:
     st.set_page_config(
@@ -8,6 +10,7 @@ def configure_auth_page(title: str) -> None:
         layout="centered",
         initial_sidebar_state="collapsed",
     )
+    apply_theme(show_toggle=True)
     st.markdown(
         """
         <style>
@@ -15,10 +18,7 @@ def configure_auth_page(title: str) -> None:
             display: none !important;
         }
         [data-testid="stAppViewContainer"] {
-            background:
-                radial-gradient(circle at 15% 12%, rgba(53,104,232,.16), transparent 30%),
-                radial-gradient(circle at 85% 85%, rgba(102,160,255,.12), transparent 28%),
-                #f7f8fc;
+            background: var(--background-color) !important;
         }
         .block-container {
             max-width: 1040px !important;
@@ -26,39 +26,39 @@ def configure_auth_page(title: str) -> None:
             padding-bottom: 2.5rem !important;
         }
         [data-testid="stForm"] {
-            border: 2px solid #8aaaf5;
+            border: 2px solid var(--border-color);
             border-radius: 22px;
-            background: white;
+            background: var(--card-background);
             box-shadow: 0 22px 70px rgba(35,73,150,.14);
             padding: 30px;
         }
         [data-testid="stTextInput"] input {
             min-height: 48px;
-            border: 1px solid #bcc8de;
+            border: 1px solid var(--border-color);
             border-radius: 11px;
         }
         [data-testid="stButton"] button {
             min-height: 46px;
             border-radius: 11px;
-            border: 2px solid #3568e8;
+            border: 2px solid var(--primary-color);
             font-weight: 750;
         }
         [data-testid="stButton"] button[kind="primary"] {
-            background: #3568e8;
+            background: var(--primary-color);
             color: white;
         }
-        h1 { color: #15171d; letter-spacing: -.04em; }
+        h1 { color: var(--text-primary); letter-spacing: -.04em; }
         .auth-brand {
             display: flex; align-items: center; gap: 10px;
-            color: #15171d; font-weight: 800; margin-bottom: 18px;
+            color: var(--text-primary); font-weight: 800; margin-bottom: 18px;
         }
         .auth-mark {
             width: 38px; height: 38px; border-radius: 11px;
             display: grid; place-items: center;
-            background: #3568e8; color: white;
+            background: var(--primary-color); color: white;
         }
         .auth-demo {
-            text-align: center; color: #545b69; margin-top: 18px;
+            text-align: center; color: var(--text-secondary); margin-top: 18px;
         }
         </style>
         """,

@@ -191,9 +191,13 @@ def render_landing() -> str:
 <script>
 (function(){{
   const root=document.documentElement;
+  const queryTheme=new URLSearchParams(window.location.search).get('theme');
   const saved=localStorage.getItem('ai-interviewer-theme');
-  if(saved) root.setAttribute('data-theme',saved);
-  else if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) root.setAttribute('data-theme','dark');
+  const selected=queryTheme === 'dark' || queryTheme === 'light'
+    ? queryTheme
+    : (saved || 'light');
+  root.setAttribute('data-theme',selected);
+  try {{ localStorage.setItem('ai-interviewer-theme',selected); }} catch(e) {{}}
   document.getElementById('theme-toggle').addEventListener('click',function(){{
     const next=root.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
     root.setAttribute('data-theme',next); localStorage.setItem('ai-interviewer-theme',next);
@@ -203,6 +207,7 @@ def render_landing() -> str:
       event.preventDefault();
       const origin = window.location.origin;
       const destination = new URL(link.getAttribute('href'), origin);
+      destination.searchParams.set('theme', root.getAttribute('data-theme') || 'light');
       if(destination.searchParams.get('demo') === '1') {{
         destination.searchParams.set('entry', String(Date.now()));
       }}
