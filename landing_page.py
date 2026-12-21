@@ -41,7 +41,7 @@ def render_landing() -> str:
           <h1>Be ready when the question comes.</h1>
           <p class="hero-copy">Turn your resume into focused interview practice. Ask better questions, see clearer gaps, and build answers that show real experience.</p>
           <div class="hero-actions">
-            <a class="btn btn-lime dashboard-link" href="./dashboard" target="_top">Start practicing →</a>
+            <a class="btn btn-accent dashboard-link" href="./dashboard" target="_top">Start practicing →</a>
             <a class="btn btn-outline" href="#how">See how it works</a>
           </div>
           <div class="micro">Choose a role. Upload a resume. Begin.</div>
@@ -168,7 +168,7 @@ def render_landing() -> str:
     <section class="cta">
       <div class="wrap cta-box">
         <h2>Make the next answer clearer.</h2>
-        <a class="btn btn-lime dashboard-link" href="./dashboard" target="_top">Start practicing →</a>
+        <a class="btn btn-accent dashboard-link" href="./dashboard" target="_top">Start practicing →</a>
       </div>
     </section>
   </main>
