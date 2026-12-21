@@ -1,5 +1,8 @@
 import os
 import uuid
+import base64
+import time
+from pathlib import Path
 
 import streamlit as st
 import streamlit.components.v1 as components
@@ -8,6 +11,31 @@ from dotenv import load_dotenv
 from utils.llm_service import GroqService
 from utils.resume_parser import parse_resume, resume_too_short
 from utils.auth_service import DEMO_LIMIT, consume_demo
+
+
+def varsha_avatar() -> str:
+    avatar_path = Path(__file__).resolve().parents[1] / "assets" / "varsha-avatar.svg"
+    encoded = base64.b64encode(avatar_path.read_bytes()).decode("ascii")
+    return f"data:image/svg+xml;base64,{encoded}"
+
+
+VARSHA_AVATAR = varsha_avatar()
+
+
+def assistant_chat_message():
+    return st.chat_message("assistant", avatar=VARSHA_AVATAR)
+
+
+def show_typing_indicator(seconds: float = 1.2) -> object:
+    placeholder = st.empty()
+    with placeholder.container():
+        st.markdown(
+            "<div class='varsha-typing'><strong>Varsha</strong> is typing<span>...</span></div>",
+            unsafe_allow_html=True,
+        )
+    time.sleep(seconds)
+    placeholder.empty()
+    return placeholder
 
 
 def _demo_usage_key() -> str:
@@ -52,7 +80,27 @@ if not authenticated:
 load_dotenv()
 
 # Configure the browser tab and use a centered, narrow page layout.
-st.set_page_config(page_title="AI Interview Coach", page_icon="🎤", layout="centered")
+st.set_page_config(page_title="AI Interviewer", page_icon=VARSHA_AVATAR, layout="wide", initial_sidebar_state="collapsed")
+
+dashboard_theme = Path(__file__).resolve().parents[1] / "dashboard_theme.css"
+st.markdown(f"<style>{dashboard_theme.read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
+
+st.markdown(
+    """
+    <div class="dashboard-topbar">
+      <div class="dashboard-brand">
+        <span class="dashboard-brand-mark">AI</span>
+        <span>AI Interviewer</span>
+      </div>
+      <div class="dashboard-account">
+        <a href="/login" target="_top">Login</a>
+        <a href="/signup" target="_top">Sign up</a>
+        <a class="primary" href="/" target="_top">Website</a>
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 # Layout CSS: Streamlit renders these rules inside browser <div> containers.
 # .block-container controls the portrait-width content area.
@@ -118,6 +166,7 @@ def init_state() -> None:
         "avatar_error": "",
         "avatar_id": "",
         "agent_id": "",
+        "pending_typing": True,
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -261,6 +310,7 @@ def reset_interview() -> None:
     st.session_state.avatar_error = ""
     st.session_state.avatar_id = ""
     st.session_state.agent_id = ""
+    st.session_state.pending_typing = True
 
 
 init_state()
@@ -281,14 +331,23 @@ if st.session_state.stage == "onboarding":
             {
                 "role": "assistant",
                 "content": (
-                    "Hello! I'm your interviewer. Let me ask you a few questions."
+                    "Hello! I'm Varsha, your interviewer."
                 ),
             }
         ]
 
-    for message in st.session_state.onboarding_messages:
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
+    pending_typing = st.session_state.pending_typing
+    last_index = len(st.session_state.onboarding_messages) - 1
+    for index, message in enumerate(st.session_state.onboarding_messages):
+        if message["role"] == "assistant":
+            if pending_typing and index == last_index:
+                show_typing_indicator()
+                st.session_state.pending_typing = False
+            with assistant_chat_message():
+                st.markdown(message["content"])
+        else:
+            with st.chat_message("user"):
+                st.markdown(message["content"])
 
     if st.session_state.onboarding_step in (
         "greeting",
@@ -304,6 +363,7 @@ if st.session_state.stage == "onboarding":
             st.session_state.onboarding_messages.append(
                 {"role": "user", "content": answer}
             )
+            st.session_state.pending_typing = True
             if st.session_state.onboarding_step == "greeting":
                 st.session_state.onboarding_step = "name"
                 st.session_state.onboarding_messages.append(
@@ -342,7 +402,7 @@ if st.session_state.stage == "onboarding":
             st.rerun()
 
     if st.session_state.onboarding_step == "resume":
-        with st.chat_message("assistant"):
+        with assistant_chat_message():
             resume = st.file_uploader(
                 "Upload your PDF or DOCX resume (maximum 20 MB)",
                 type=["pdf", "docx"],
@@ -404,6 +464,7 @@ if st.session_state.stage == "onboarding":
                             st.session_state.question_count = (
                                 min(1, max_questions) if "?" in greeting else 0
                             )
+                            st.session_state.pending_typing = True
                         else:
                             st.session_state.messages = []
                             st.session_state.question_count = 0
@@ -418,9 +479,18 @@ elif st.session_state.stage == "interview":
 
     if st.session_state.mode == "Text Interview":
         # Render the complete text conversation.
-        for message in st.session_state.messages:
-            with st.chat_message(message["role"]):
-                st.markdown(message["content"])
+        pending_typing = st.session_state.pending_typing
+        last_index = len(st.session_state.messages) - 1
+        for index, message in enumerate(st.session_state.messages):
+            if message["role"] == "assistant":
+                if pending_typing and index == last_index:
+                    show_typing_indicator()
+                    st.session_state.pending_typing = False
+                with assistant_chat_message():
+                    st.markdown(message["content"])
+            else:
+                with st.chat_message("user"):
+                    st.markdown(message["content"])
 
         if st.session_state.interview_complete:
             if st.button("View scorecard"):
@@ -447,6 +517,7 @@ elif st.session_state.stage == "interview":
                     st.session_state.messages.append(
                         {"role": "assistant", "content": response["message"]}
                     )
+                    st.session_state.pending_typing = True
                     st.session_state.question_count = response["question_count"]
                     st.session_state.interview_complete = response["complete"]
                     st.rerun()
