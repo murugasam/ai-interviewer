@@ -28,7 +28,6 @@ st.markdown(
     [data-testid="stVerticalBlock"] { gap: 0 !important; }
     [data-testid="stIFrame"] { width: 100vw !important; }
     [data-testid="stIFrame"] iframe { width: 100% !important; }
-    footer { display: none !important; }
     </style>
     """,
     unsafe_allow_html=True,
