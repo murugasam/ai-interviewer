@@ -131,3 +131,41 @@ def demo_usage(usage_key: str) -> int:
             "SELECT used FROM demo_usage WHERE usage_key = ?", (usage_key,)
         ).fetchone()
     return int(row["used"]) if row else 0
+
+
+def google_auth_provider(secrets) -> str | None:
+    """Return 'google', '' (default [auth]), or None when OIDC isn't configured."""
+    try:
+        auth = secrets.get("auth")
+        if not auth:
+            return None
+        if not (auth.get("redirect_uri") and auth.get("cookie_secret")):
+            return None
+        google = auth.get("google")
+        if google and google.get("client_id") and google.get("client_secret"):
+            return "google"
+        if auth.get("client_id") and auth.get("client_secret"):
+            return ""
+    except Exception:
+        return None
+    return None
+
+
+def st_user_profile(user_obj) -> dict | None:
+    """Convert Streamlit's st.user proxy into a plain user dict if signed in."""
+    try:
+        if getattr(user_obj, "is_logged_in", False):
+            email = getattr(user_obj, "email", "") or ""
+            name = (
+                getattr(user_obj, "name", None)
+                or (email.split("@")[0] if email else "Google User")
+            )
+            return {
+                "id": f"google:{email or name}",
+                "name": name,
+                "email": email,
+                "provider": "google",
+            }
+    except Exception:
+        return None
+    return None

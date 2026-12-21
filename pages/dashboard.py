@@ -3,13 +3,19 @@ from datetime import datetime
 import html
 import os
 from pathlib import Path
+import re
 import time
 import uuid
 
 from dotenv import load_dotenv
 import streamlit as st
 
-from utils.auth_service import DEMO_LIMIT, consume_demo
+from utils.auth_service import (
+    DEMO_LIMIT,
+    consume_demo,
+    google_auth_provider,
+    st_user_profile,
+)
 from utils.llm_service import GroqService
 from utils.resume_parser import parse_resume, resume_too_short
 
@@ -43,6 +49,14 @@ st.set_page_config(
 
 def now_label() -> str:
     return datetime.now().strftime("%I:%M %p").lstrip("0")
+
+
+def format_safe_text(text: str) -> str:
+    """Escape HTML safely, then render simple **bold** and `code` formatting."""
+    safe = html.escape(str(text))
+    safe = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", safe)
+    safe = re.sub(r"`([^`]+)`", r"<code>\1</code>", safe)
+    return safe
 
 
 def _demo_usage_key() -> str:
@@ -100,6 +114,7 @@ def init_state() -> None:
     defaults = {
         "stage": "onboarding",
         "nav_open": False,
+        "gmail_setup_notice": False,
         "messages": [],
         "onboarding_messages": [],
         "onboarding_step": "greeting",
@@ -150,9 +165,16 @@ def reset_interview() -> None:
 
 
 def logout_user() -> None:
+    user = st.session_state.get("auth_user")
+    is_google = isinstance(user, dict) and user.get("provider") == "google"
     for key in ("auth_user", "demo_authorized", "demo_last_entry", "demo_uses"):
         st.session_state.pop(key, None)
     reset_interview()
+    if is_google:
+        try:
+            st.logout()
+        except Exception:
+            pass
 
 
 def append_message(target_key: str, role: str, content: str) -> None:
@@ -166,10 +188,36 @@ def append_message(target_key: str, role: str, content: str) -> None:
     )
 
 
+def wa_bubble_html(msg: dict) -> str:
+    role = msg["role"]
+    timestamp = html.escape(str(msg.get("time") or now_label()))
+    body = format_safe_text(msg.get("content", ""))
+    if role == "assistant":
+        return (
+            "<div class='wa-row bot'>"
+            f"  <img class='wa-avatar' src='{VARSHA_AVATAR}' alt='Varsha' />"
+            "  <div class='wa-bubble bot'>"
+            "    <div class='wa-sender'>Varsha</div>"
+            f"    <div class='wa-text'>{body}</div>"
+            f"    <div class='wa-meta'>{timestamp}</div>"
+            "  </div>"
+            "</div>"
+        )
+    return (
+        "<div class='wa-row user'>"
+        "  <div class='wa-bubble user'>"
+        f"    <div class='wa-text'>{body}</div>"
+        f"    <div class='wa-meta'>{timestamp}<span class='wa-ticks'>✓✓</span></div>"
+        "  </div>"
+        f"  <img class='wa-avatar' src='{USER_AVATAR}' alt='You' />"
+        "</div>"
+    )
+
+
 def typing_bubble_html() -> str:
     return (
-        "<div class='varsha-typing-row'>"
-        f"  <img class='varsha-typing-avatar' src='{VARSHA_AVATAR}' alt='Varsha typing' />"
+        "<div class='wa-row bot'>"
+        f"  <img class='wa-avatar' src='{VARSHA_AVATAR}' alt='Varsha typing' />"
         "  <div class='varsha-typing-bubble'>"
         "    <span>Varsha is typing...</span>"
         "    <span class='typing-dots'><i></i><i></i><i></i></span>"
@@ -178,30 +226,8 @@ def typing_bubble_html() -> str:
     )
 
 
-def render_chat_bubble(msg: dict, msg_key: str) -> None:
-    role = msg["role"]
-    timestamp = html.escape(str(msg.get("time") or now_label()))
-    if role == "assistant":
-        with st.container(key=f"msg_bot_{msg_key}"):
-            with st.chat_message("assistant", avatar=VARSHA_AVATAR):
-                st.markdown(
-                    "<div class='chat-sender'>Varsha</div>",
-                    unsafe_allow_html=True,
-                )
-                st.markdown(msg["content"])
-                st.markdown(
-                    f"<div class='chat-meta-bot'>{timestamp}</div>",
-                    unsafe_allow_html=True,
-                )
-    else:
-        with st.container(key=f"msg_user_{msg_key}"):
-            with st.chat_message("user", avatar=USER_AVATAR):
-                st.markdown(msg["content"])
-                st.markdown(
-                    f"<div class='chat-meta-user'>{timestamp}"
-                    "<span class='chat-ticks'>✓✓</span></div>",
-                    unsafe_allow_html=True,
-                )
+def render_chat_bubble(msg: dict) -> None:
+    st.markdown(wa_bubble_html(msg), unsafe_allow_html=True)
 
 
 def chat_header_html(
@@ -244,7 +270,7 @@ def chat_header_html(
 
 
 def inject_scroll_and_swipe_js() -> None:
-    """Keep chat scrolled to bottom as new messages arrive + swipe to toggle nav."""
+    """Auto-scroll chat so older messages roll up at top + swipe to toggle nav."""
     st.html(
         """
         <script>
@@ -253,24 +279,23 @@ def inject_scroll_and_swipe_js() -> None:
             const box = document.querySelector(".st-key-chat_scroll");
             if (!box) return;
             const distance = box.scrollHeight - box.scrollTop - box.clientHeight;
-            if (force || distance < 160) {
+            if (force || distance < 140) {
               box.scrollTop = box.scrollHeight;
             }
           }
 
-          // Track message count so brand-new messages always scroll older ones up!
           function bindObserver() {
             const box = document.querySelector(".st-key-chat_scroll");
             if (!box || box.__aiObserverBound) return;
             box.__aiObserverBound = true;
-            box.__lastCount = box.querySelectorAll('[data-testid="stChatMessage"], .varsha-typing-row').length;
+            box.__lastCount = box.querySelectorAll(".wa-row, .st-key-msg_bot_resume").length;
 
             scrollToBottom(true);
             requestAnimationFrame(() => scrollToBottom(true));
             setTimeout(() => scrollToBottom(true), 120);
 
             const obs = new MutationObserver(() => {
-              const count = box.querySelectorAll('[data-testid="stChatMessage"], .varsha-typing-row').length;
+              const count = box.querySelectorAll(".wa-row, .st-key-msg_bot_resume").length;
               const grew = count > box.__lastCount;
               box.__lastCount = count;
               scrollToBottom(grew);
@@ -279,15 +304,13 @@ def inject_scroll_and_swipe_js() -> None:
           }
 
           bindObserver();
-          // Retry briefly in case Streamlit hydrates container right after script runs
           let tries = 0;
           const timer = setInterval(() => {
             bindObserver();
             scrollToBottom(false);
-            if (++tries > 12) clearInterval(timer);
-          }, 150);
+            if (++tries > 14) clearInterval(timer);
+          }, 140);
 
-          // Touch-swipe from left edge opens drawer; swipe left on drawer closes it
           if (!window.__aiNavSwipeBound) {
             window.__aiNavSwipeBound = true;
             let startX = null;
@@ -355,9 +378,7 @@ def show_onboarding_typing_reply(
         "time": now_label(),
     }
     st.session_state.onboarding_messages.append(msg)
-    typing_slot.empty()
-    with typing_slot.container():
-        render_chat_bubble(msg, f"onb_typed_{msg['id']}")
+    typing_slot.markdown(wa_bubble_html(msg), unsafe_allow_html=True)
 
     header_slot.markdown(
         chat_header_html(
@@ -420,6 +441,10 @@ def run_interview_turn(header_slot, typing_slot) -> None:
 
 # ── Auth & Demo Access Gate ──────────────────────────────────────
 
+google_user = st_user_profile(st.user)
+if google_user:
+    st.session_state.auth_user = google_user
+
 demo_requested = st.query_params.get("demo") == "1"
 auth_user = st.session_state.get("auth_user")
 authenticated = bool(auth_user)
@@ -469,10 +494,10 @@ else:
     default_status_note = st.session_state.target_role or "Listening..."
 
 
-# ── Slim Top Bar (Toggle Icon + Brand + Mini Status) ─────────────
+# ── Slim Top Bar (Aligned Toggle Icon + Brand) ───────────────────
 
 with st.container(border=False, key="top_nav_bar"):
-    t_btn, t_brand = st.columns([0.14, 0.86], vertical_alignment="center")
+    t_btn, t_brand = st.columns([0.13, 0.87], vertical_alignment="center")
     with t_btn:
         toggle_icon = ":material/close:" if st.session_state.nav_open else ":material/menu:"
         if st.button(
@@ -484,16 +509,11 @@ with st.container(border=False, key="top_nav_bar"):
             st.session_state.nav_open = not st.session_state.nav_open
             st.rerun()
     with t_brand:
-        mini_cls = "online" if bot_online else "offline"
-        mini_label = "Online" if bot_online else "Offline"
         st.markdown(
-            f"""
-            <div class="topbar-brand-wrap">
-              <div class="topbar-brand">
-                <span class="topbar-brand-mark">AI</span>
-                <span>AI Interviewer</span>
-              </div>
-              <span class="topbar-mini-status {mini_cls}">● {mini_label}</span>
+            """
+            <div class="topbar-brand-row">
+              <span class="topbar-brand-mark">AI</span>
+              <span class="topbar-brand-text">AI Interviewer</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -679,8 +699,34 @@ if st.session_state.nav_open:
                     st.session_state.nav_open = False
                     st.switch_page("pages/signup.py")
 
+            if st.button(
+                "Continue with Gmail",
+                icon=":material/mail:",
+                type="secondary",
+                width="stretch",
+                key="nav_gmail_btn",
+            ):
+                provider = google_auth_provider(st.secrets)
+                if provider is None:
+                    st.session_state.gmail_setup_notice = True
+                else:
+                    try:
+                        if provider:
+                            st.login(provider)
+                        else:
+                            st.login()
+                    except Exception as exc:
+                        st.error(f"Gmail sign-in failed: {exc}")
 
-# ── Stage: Onboarding (Mobile-Vertical WhatsApp Chat Card) ───────
+            if st.session_state.get("gmail_setup_notice"):
+                st.info(
+                    "Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`, "
+                    "add Google OAuth credentials, and install `streamlit[auth]`.",
+                    icon=":material/info:",
+                )
+
+
+# ── Stage: Onboarding (Compact Vertical WhatsApp Chat Card) ──────
 
 if st.session_state.stage == "onboarding":
     with st.container(border=False, key="chat_card"):
@@ -693,8 +739,8 @@ if st.session_state.stage == "onboarding":
             unsafe_allow_html=True,
         )
 
-        # height=480 enables Streamlit's native scroll container; CSS flex fills viewport
-        with st.container(height=480, border=False, key="chat_scroll"):
+        # height=260 sets Streamlit's native scroll container; CSS flex:1 1 0% fits ANY device!
+        with st.container(height=260, border=False, key="chat_scroll"):
             st.markdown(
                 "<div class='chat-date-divider'><span>Today · Interview Setup</span></div>",
                 unsafe_allow_html=True,
@@ -706,8 +752,8 @@ if st.session_state.stage == "onboarding":
                     icon=":material/warning:",
                 )
 
-            for idx, message in enumerate(st.session_state.onboarding_messages):
-                render_chat_bubble(message, f"onb_{idx}_{message.get('id', idx)}")
+            for message in st.session_state.onboarding_messages:
+                render_chat_bubble(message)
 
             typing_slot = st.empty()
 
@@ -739,87 +785,86 @@ if st.session_state.stage == "onboarding":
 
             if st.session_state.onboarding_step == "resume":
                 with st.container(key="msg_bot_resume"):
-                    with st.chat_message("assistant", avatar=VARSHA_AVATAR):
-                        st.markdown(
-                            "<div class='chat-sender'>Varsha</div>",
-                            unsafe_allow_html=True,
-                        )
-                        resume = st.file_uploader(
-                            "PDF or DOCX resume (max 20 MB)",
-                            type=["pdf", "docx"],
-                            key="chat_resume",
-                        )
-                        mode = st.segmented_control(
-                            "Interview mode",
-                            ["Text Interview", "Video Interview"],
-                            default=st.session_state.mode,
-                            key="chat_mode",
-                        )
-                        selected_mode = mode or "Text Interview"
-                        max_questions = st.slider(
-                            "Number of questions",
-                            min_value=3,
-                            max_value=20,
-                            value=min(20, max(3, int(st.session_state.max_questions))),
-                            key="chat_questions",
-                        )
-                        if st.button(
-                            "Start interview",
-                            icon=":material/play_arrow:",
-                            type="primary",
-                            width="stretch",
-                            key="start_interview_btn",
-                        ):
-                            if resume is None:
-                                st.error("Please upload your resume first.")
-                            elif resume.size > 20 * 1024 * 1024:
-                                st.error("Resume exceeds the 20 MB size limit.")
-                            elif not api_ready:
-                                st.error("GROQ_API_KEY is not configured.")
-                            else:
-                                try:
-                                    with st.spinner("Analyzing resume..."):
-                                        resume_text = parse_resume(resume.getvalue(), resume.name)
-                                        if resume_too_short(resume_text):
-                                            st.error(
-                                                "No usable text found. Upload a text-based PDF or DOCX."
-                                            )
-                                            st.stop()
-
-                                        llm = make_llm()
-                                        profile = llm.analyze_resume(
-                                            resume_text, st.session_state.target_role
+                    st.markdown(
+                        "<div class='wa-sender'>Varsha</div>",
+                        unsafe_allow_html=True,
+                    )
+                    resume = st.file_uploader(
+                        "PDF or DOCX resume (max 20 MB)",
+                        type=["pdf", "docx"],
+                        key="chat_resume",
+                    )
+                    mode = st.segmented_control(
+                        "Interview mode",
+                        ["Text Interview", "Video Interview"],
+                        default=st.session_state.mode,
+                        key="chat_mode",
+                    )
+                    selected_mode = mode or "Text Interview"
+                    max_questions = st.slider(
+                        "Number of questions",
+                        min_value=3,
+                        max_value=20,
+                        value=min(20, max(3, int(st.session_state.max_questions))),
+                        key="chat_questions",
+                    )
+                    if st.button(
+                        "Start interview",
+                        icon=":material/play_arrow:",
+                        type="primary",
+                        width="stretch",
+                        key="start_interview_btn",
+                    ):
+                        if resume is None:
+                            st.error("Please upload your resume first.")
+                        elif resume.size > 20 * 1024 * 1024:
+                            st.error("Resume exceeds the 20 MB size limit.")
+                        elif not api_ready:
+                            st.error("GROQ_API_KEY is not configured.")
+                        else:
+                            try:
+                                with st.spinner("Analyzing resume..."):
+                                    resume_text = parse_resume(resume.getvalue(), resume.name)
+                                    if resume_too_short(resume_text):
+                                        st.error(
+                                            "No usable text found. Upload a text-based PDF or DOCX."
                                         )
-                                        summary = profile.get("summary") or resume_text[:5000]
+                                        st.stop()
 
-                                        st.session_state.resume_text = resume_text
-                                        st.session_state.resume_summary = summary
-                                        st.session_state.mode = selected_mode
-                                        st.session_state.max_questions = max_questions
-                                        st.session_state.messages = []
-                                        st.session_state.question_count = 0
-                                        st.session_state.interview_complete = False
-                                        st.session_state.interview_error = ""
-                                        st.session_state.report = None
-                                        st.session_state.report_error = ""
+                                    llm = make_llm()
+                                    profile = llm.analyze_resume(
+                                        resume_text, st.session_state.target_role
+                                    )
+                                    summary = profile.get("summary") or resume_text[:5000]
 
-                                        if selected_mode == "Text Interview":
-                                            greeting = llm.start_text_interview(
-                                                name=st.session_state.candidate_name,
-                                                role=st.session_state.target_role,
-                                                resume_summary=summary,
-                                                max_questions=max_questions,
-                                                candidate_self_intro=st.session_state.candidate_self_intro,
-                                            )
-                                            append_message("messages", "assistant", greeting)
-                                            st.session_state.question_count = (
-                                                min(1, max_questions) if "?" in greeting else 0
-                                            )
-                                    st.session_state.stage = "interview"
-                                    st.rerun()
-                                except Exception as exc:
-                                    st.session_state.interview_error = str(exc)
-                                    st.error(f"Could not prepare the interview: {exc}")
+                                    st.session_state.resume_text = resume_text
+                                    st.session_state.resume_summary = summary
+                                    st.session_state.mode = selected_mode
+                                    st.session_state.max_questions = max_questions
+                                    st.session_state.messages = []
+                                    st.session_state.question_count = 0
+                                    st.session_state.interview_complete = False
+                                    st.session_state.interview_error = ""
+                                    st.session_state.report = None
+                                    st.session_state.report_error = ""
+
+                                    if selected_mode == "Text Interview":
+                                        greeting = llm.start_text_interview(
+                                            name=st.session_state.candidate_name,
+                                            role=st.session_state.target_role,
+                                            resume_summary=summary,
+                                            max_questions=max_questions,
+                                            candidate_self_intro=st.session_state.candidate_self_intro,
+                                        )
+                                        append_message("messages", "assistant", greeting)
+                                        st.session_state.question_count = (
+                                            min(1, max_questions) if "?" in greeting else 0
+                                        )
+                                st.session_state.stage = "interview"
+                                st.rerun()
+                            except Exception as exc:
+                                st.session_state.interview_error = str(exc)
+                                st.error(f"Could not prepare the interview: {exc}")
 
         with st.container(border=False, key="chat_footer"):
             if st.session_state.onboarding_step in (
@@ -887,14 +932,14 @@ elif st.session_state.stage == "interview":
                 unsafe_allow_html=True,
             )
 
-            with st.container(height=480, border=False, key="chat_scroll"):
+            with st.container(height=260, border=False, key="chat_scroll"):
                 st.markdown(
                     f"<div class='chat-date-divider'><span>Today · {html.escape(role_title)}</span></div>",
                     unsafe_allow_html=True,
                 )
 
-                for idx, message in enumerate(st.session_state.messages):
-                    render_chat_bubble(message, f"int_{idx}_{message.get('id', idx)}")
+                for message in st.session_state.messages:
+                    render_chat_bubble(message)
 
                 live_user_slot = st.empty()
                 typing_slot = st.empty()
@@ -950,11 +995,10 @@ elif st.session_state.stage == "interview":
                     )
                     if answer:
                         append_message("messages", "user", answer.strip())
-                        with live_user_slot.container():
-                            render_chat_bubble(
-                                st.session_state.messages[-1],
-                                f"live_{len(st.session_state.messages)}",
-                            )
+                        live_user_slot.markdown(
+                            wa_bubble_html(st.session_state.messages[-1]),
+                            unsafe_allow_html=True,
+                        )
                         run_interview_turn(header_slot, typing_slot)
 
     else:
@@ -993,7 +1037,7 @@ elif st.session_state.stage == "interview":
                         st.iframe(
                             avatar_url,
                             width="stretch",
-                            height=480,
+                            height=460,
                             alt="Beyond Presence AI video interviewer session",
                         )
 
@@ -1202,5 +1246,4 @@ elif st.session_state.stage == "report":
                 st.rerun()
 
 
-# Run scroll + swipe JS AFTER the chat card DOM exists!
 inject_scroll_and_swipe_js()
