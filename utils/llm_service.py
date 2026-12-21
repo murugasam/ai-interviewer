@@ -80,24 +80,47 @@ class GroqService:
             return {"summary": resume_text[:5000]}
 
     def avatar_system_prompt(
-        self, name: str, role: str, resume_summary: str, max_questions: int
+        self,
+        name: str,
+        role: str,
+        resume_summary: str,
+        max_questions: int,
+        candidate_self_intro: str = "",
     ) -> str:
-        return (
+        prompt = (
             "You are an experienced, friendly, and professional Hiring Manager "
             f"conducting a mock interview for the role of {role}. "
             f"The candidate's name is {name}. Below is a summary of their resume: "
-            f"{resume_summary}. Ask one question at a time. Start with a brief "
+            f"{resume_summary}. "
+        )
+        if candidate_self_intro:
+            prompt += (
+                "The candidate also gave this introduction before the resume was "
+                f"uploaded: {candidate_self_intro}. "
+            )
+        prompt += (
+            "Ask one question at a time. Start with a brief "
             "greeting and an opening question. Base your questions on both the "
             "target role and specific projects/skills mentioned in their resume. "
             f"After {max_questions} questions, thank the candidate and conclude "
             "the interview."
         )
+        return prompt
 
     def start_text_interview(
-        self, name: str, role: str, resume_summary: str, max_questions: int
+        self,
+        name: str,
+        role: str,
+        resume_summary: str,
+        max_questions: int,
+        candidate_self_intro: str = "",
     ) -> str:
         system_prompt = self.avatar_system_prompt(
-            name, role, resume_summary, max_questions
+            name,
+            role,
+            resume_summary,
+            max_questions,
+            candidate_self_intro,
         )
         return self._chat(
             [
@@ -118,18 +141,38 @@ class GroqService:
         resume_summary: str,
         max_questions: int,
         question_count: int,
+        candidate_self_intro: str = "",
     ) -> Dict:
         system_prompt = self.avatar_system_prompt(
-            name, role, resume_summary, max_questions
+            name,
+            role,
+            resume_summary,
+            max_questions,
+            candidate_self_intro,
         )
-        system_prompt += (
-            "\nDo not reveal internal reasoning or a checklist. Ask at most one "
-            "question in each response. The first response may greet and ask one "
-            f"question. Continue until {max_questions} questions have been asked."
-        )
+        final_answer_turn = question_count >= max_questions
+        if final_answer_turn:
+            system_prompt += (
+                "\nThe candidate has just answered the final interview question. "
+                "Do not ask another question. Briefly acknowledge the answer, "
+                "thank the candidate, and conclude the interview."
+            )
+        else:
+            system_prompt += (
+                "\nDo not reveal internal reasoning or a checklist. Ask at most "
+                "one question in this response and do not conclude the interview "
+                f"until {max_questions} questions have been asked."
+            )
         groq_messages = [{"role": "system", "content": system_prompt}]
         groq_messages.extend(messages)
         response = self._chat(groq_messages, temperature=0.7)
+
+        if final_answer_turn:
+            return {
+                "message": response,
+                "question_count": question_count,
+                "complete": True,
+            }
 
         question_marks = response.count("?")
         question_starters = (
@@ -149,10 +192,10 @@ class GroqService:
             for phrase in question_starters
         )
         if question_marks:
-            question_count += question_marks
+            question_count += min(question_marks, max_questions - question_count)
         elif contains_question:
-            question_count += 1
-        complete = question_count >= max_questions or any(
+            question_count = min(question_count + 1, max_questions)
+        complete = any(
             phrase in response.lower()
             for phrase in ("conclude the interview", "thank you for your time")
         )

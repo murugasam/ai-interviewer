@@ -103,15 +103,16 @@ def init_state() -> None:
         "stage": "onboarding",
         "messages": [],
         "onboarding_messages": [],
-        "onboarding_step": "name",
+        "onboarding_step": "greeting",
         "question_count": 0,
         "interview_complete": False,
         "resume_text": "",
         "resume_summary": "",
         "candidate_name": "",
         "target_role": "",
+        "candidate_self_intro": "",
         "mode": "Text Interview",
-        "max_questions": 5,
+        "max_questions": 50,
         "video_transcript": "",
         "interview_error": "",
         "avatar_session": None,
@@ -225,6 +226,7 @@ def make_avatar_session():
             role=st.session_state.target_role,
             resume_summary=st.session_state.resume_summary,
             max_questions=st.session_state.max_questions,
+            candidate_self_intro=st.session_state.candidate_self_intro,
         )
         session = create_avatar_session(
             api_key=api_key,
@@ -244,11 +246,12 @@ def reset_interview() -> None:
     st.session_state.stage = "onboarding"
     st.session_state.messages = []
     st.session_state.onboarding_messages = []
-    st.session_state.onboarding_step = "name"
+    st.session_state.onboarding_step = "greeting"
     st.session_state.candidate_name = ""
     st.session_state.target_role = ""
+    st.session_state.candidate_self_intro = ""
     st.session_state.mode = "Text Interview"
-    st.session_state.max_questions = 5
+    st.session_state.max_questions = 50
     st.session_state.question_count = 0
     st.session_state.interview_complete = False
     st.session_state.resume_text = ""
@@ -264,7 +267,7 @@ def reset_interview() -> None:
 init_state()
 
 # Header shown across all stages.
-st.title("🎤 AI Interview Coach")
+st.title("AI Interviewer")
 st.caption("Practice a personalized, resume-aware interview.")
 
 # Warn once if Groq is not configured.
@@ -278,7 +281,9 @@ if st.session_state.stage == "onboarding":
         st.session_state.onboarding_messages = [
             {
                 "role": "assistant",
-                "content": "Hello! I'm your interview coach. What should I call you?",
+                "content": (
+                    "Hello! I'm your interviewer. Let me ask you a few questions."
+                ),
             }
         ]
 
@@ -286,7 +291,12 @@ if st.session_state.stage == "onboarding":
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
 
-    if st.session_state.onboarding_step in ("name", "role"):
+    if st.session_state.onboarding_step in (
+        "greeting",
+        "name",
+        "role",
+        "self_intro",
+    ):
         answer = st.chat_input(
             "Type your answer",
             key=f"onboarding_{st.session_state.onboarding_step}",
@@ -295,37 +305,47 @@ if st.session_state.stage == "onboarding":
             st.session_state.onboarding_messages.append(
                 {"role": "user", "content": answer}
             )
-            if st.session_state.onboarding_step == "name":
+            if st.session_state.onboarding_step == "greeting":
+                st.session_state.onboarding_step = "name"
+                st.session_state.onboarding_messages.append(
+                    {
+                        "role": "assistant",
+                        "content": "What should I call you?",
+                    }
+                )
+            elif st.session_state.onboarding_step == "name":
                 st.session_state.candidate_name = answer.strip()
                 st.session_state.onboarding_step = "role"
                 st.session_state.onboarding_messages.append(
                     {
                         "role": "assistant",
-                        "content": (
-                            f"Nice to meet you, {answer.strip()}! "
-                            "What job role are you preparing to interview for?"
-                        ),
+                        "content": "What job role are you preparing to interview for?",
+                    }
+                )
+            elif st.session_state.onboarding_step == "role":
+                st.session_state.target_role = answer.strip()
+                st.session_state.onboarding_step = "self_intro"
+                st.session_state.onboarding_messages.append(
+                    {
+                        "role": "assistant",
+                        "content": "Tell me about yourself.",
                     }
                 )
             else:
-                st.session_state.target_role = answer.strip()
+                st.session_state.candidate_self_intro = answer.strip()
                 st.session_state.onboarding_step = "resume"
                 st.session_state.onboarding_messages.append(
                     {
                         "role": "assistant",
-                        "content": (
-                            f"Great — I'll tailor the interview for a {answer.strip()} role. "
-                            "Please upload your resume and choose how you'd like to practice."
-                        ),
+                        "content": "Please upload your resume to continue.",
                     }
                 )
             st.rerun()
 
     if st.session_state.onboarding_step == "resume":
         with st.chat_message("assistant"):
-            st.markdown("Upload your PDF or DOCX resume (maximum 5 MB).")
             resume = st.file_uploader(
-                "Resume",
+                "Upload your PDF or DOCX resume (maximum 5 MB)",
                 type=["pdf", "docx"],
                 key="chat_resume",
             )
@@ -338,7 +358,7 @@ if st.session_state.stage == "onboarding":
             max_questions = st.slider(
                 "Number of questions",
                 5,
-                7,
+                50,
                 5,
                 key="chat_questions",
             )
@@ -377,12 +397,13 @@ if st.session_state.stage == "onboarding":
                                 role=st.session_state.target_role,
                                 resume_summary=summary,
                                 max_questions=max_questions,
+                                candidate_self_intro=st.session_state.candidate_self_intro,
                             )
                             st.session_state.messages = [
                                 {"role": "assistant", "content": greeting}
                             ]
                             st.session_state.question_count = (
-                                1 if "?" in greeting else 0
+                                min(1, max_questions) if "?" in greeting else 0
                             )
                         else:
                             st.session_state.messages = []
@@ -422,6 +443,7 @@ elif st.session_state.stage == "interview":
                         resume_summary=st.session_state.resume_summary,
                         max_questions=st.session_state.max_questions,
                         question_count=st.session_state.question_count,
+                        candidate_self_intro=st.session_state.candidate_self_intro,
                     )
                     st.session_state.messages.append(
                         {"role": "assistant", "content": response["message"]}
