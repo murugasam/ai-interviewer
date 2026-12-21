@@ -201,11 +201,12 @@ def render_landing() -> str:
   document.querySelectorAll('.app-route').forEach(function(link){{
     link.addEventListener('click',function(event){{
       event.preventDefault();
-      const destination = new URL(link.getAttribute('href'), window.location.origin);
+      const origin = window.location.origin;
+      const destination = new URL(link.getAttribute('href'), origin);
       if(destination.searchParams.get('demo') === '1') {{
         destination.searchParams.set('entry', String(Date.now()));
       }}
-      window.open(destination.href, '_blank', 'noopener,noreferrer');
+      window.location.assign(destination.href);
     }});
   }});
 }})();

@@ -1,5 +1,4 @@
 import streamlit as st
-import streamlit.components.v1 as components
 from landing_page import render_landing
 
 
@@ -35,26 +34,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-landing_component = components.declare_component(
-    "ai_interviewer_landing",
-    path="landing_component",
+st.html(
+    render_landing(),
+    unsafe_allow_javascript=True,
 )
-
-route = landing_component(
-    html=render_landing(),
-    default=None,
-    key="ai_interviewer_landing",
-)
-
-if route:
-    if route.startswith("/dashboard"):
-        import uuid
-
-        st.switch_page(
-            "pages/dashboard.py",
-            query_params={"demo": "1", "entry": uuid.uuid4().hex},
-        )
-    elif route == "/login":
-        st.switch_page("pages/login.py")
-    elif route == "/signup":
-        st.switch_page("pages/signup.py")
