@@ -202,6 +202,9 @@ def render_landing() -> str:
     link.addEventListener('click',function(event){{
       event.preventDefault();
       const destination = new URL(link.getAttribute('href'), window.top.location.href);
+      if(destination.searchParams.get('demo') === '1') {{
+        destination.searchParams.set('entry', String(Date.now()));
+      }}
       try {{ window.top.location.assign(destination.href); }}
       catch(e) {{ window.parent.location.assign(destination.href); }}
     }});

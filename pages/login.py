@@ -1,4 +1,5 @@
 import sys
+import uuid
 from pathlib import Path
 
 import streamlit as st
@@ -58,4 +59,7 @@ with right:
         unsafe_allow_html=True,
     )
     if st.button("Try Demo", type="primary", use_container_width=True):
-        st.switch_page("pages/dashboard.py", query_params={"demo": "1"})
+        st.switch_page(
+            "pages/dashboard.py",
+            query_params={"demo": "1", "entry": uuid.uuid4().hex},
+        )

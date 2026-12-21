@@ -31,15 +31,19 @@ authenticated = bool(st.session_state.get("auth_user"))
 
 if not authenticated:
     if demo_requested:
-        if not st.session_state.get("demo_authorized"):
+        demo_entry = st.query_params.get("entry") or "1"
+        if st.session_state.get("demo_last_entry") != demo_entry:
             allowed, used = consume_demo(_demo_usage_key())
             if not allowed:
                 st.session_state.demo_limit_message = (
                     f"Demo access is limited to {DEMO_LIMIT} uses."
                 )
                 st.switch_page("pages/login.py")
+            st.session_state.demo_last_entry = demo_entry
             st.session_state.demo_authorized = True
             st.session_state.demo_uses = used
+        else:
+            st.session_state.demo_authorized = True
     elif not st.session_state.get("demo_authorized"):
         st.switch_page("pages/login.py")
 
