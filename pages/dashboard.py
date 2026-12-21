@@ -408,10 +408,9 @@ if st.session_state.stage == "onboarding":
                 type=["pdf", "docx"],
                 key="chat_resume",
             )
-            mode = st.radio(
+            mode = st.pills(
                 "Interview mode",
                 ["Text Interview", "Video Interview"],
-                horizontal=True,
                 key="chat_mode",
             )
             max_questions = st.slider(

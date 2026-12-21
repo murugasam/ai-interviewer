@@ -20,15 +20,29 @@ def configure_auth_page(title: str) -> None:
             background: var(--background-color) !important;
         }
         .block-container {
-            max-width: 1040px !important;
+            max-width: 820px !important;
+            width: 50% !important;
+            min-width: 620px;
+            margin: 0 auto !important;
             padding-top: 2.5rem !important;
             padding-bottom: 2.5rem !important;
+        }
+        .auth-brand {
+            font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        }
+        @media (max-width: 900px) {
+            .block-container {
+                width: 100% !important;
+                min-width: 0;
+                padding-left: 18px !important;
+                padding-right: 18px !important;
+            }
         }
         [data-testid="stForm"] {
             border: 2px solid var(--border-color);
             border-radius: 22px;
             background: var(--card-background);
-            box-shadow: 0 22px 70px rgba(35,73,150,.14);
+            box-shadow: 0 18px 55px rgba(36,87,214,.12) !important;
             padding: 30px;
         }
         [data-testid="stTextInput"] input {
