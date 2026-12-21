@@ -8,7 +8,6 @@ from dotenv import load_dotenv
 from utils.llm_service import GroqService
 from utils.resume_parser import parse_resume, resume_too_short
 from utils.auth_service import DEMO_LIMIT, consume_demo
-from theme import apply_theme
 
 
 def _demo_usage_key() -> str:
@@ -54,7 +53,6 @@ load_dotenv()
 
 # Configure the browser tab and use a centered, narrow page layout.
 st.set_page_config(page_title="AI Interview Coach", page_icon="🎤", layout="centered")
-apply_theme(show_toggle=True)
 
 # Layout CSS: Streamlit renders these rules inside browser <div> containers.
 # .block-container controls the portrait-width content area.

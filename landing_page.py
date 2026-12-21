@@ -191,23 +191,14 @@ def render_landing() -> str:
 <script>
 (function(){{
   const root=document.documentElement;
-  const queryTheme=new URLSearchParams(window.location.search).get('theme');
-  const saved=localStorage.getItem('ai-interviewer-theme');
-  const selected=queryTheme === 'dark' || queryTheme === 'light'
-    ? queryTheme
-    : (saved || 'light');
-  root.setAttribute('data-theme',selected);
-  try {{ localStorage.setItem('ai-interviewer-theme',selected); }} catch(e) {{}}
-  document.getElementById('theme-toggle').addEventListener('click',function(){{
-    const next=root.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme',next); localStorage.setItem('ai-interviewer-theme',next);
-  }});
+  root.setAttribute('data-theme','light');
+  const toggle=document.getElementById('theme-toggle');
+  if(toggle) toggle.style.display='none';
   document.querySelectorAll('.app-route').forEach(function(link){{
     link.addEventListener('click',function(event){{
       event.preventDefault();
       const origin = window.location.origin;
       const destination = new URL(link.getAttribute('href'), origin);
-      destination.searchParams.set('theme', root.getAttribute('data-theme') || 'light');
       if(destination.searchParams.get('demo') === '1') {{
         destination.searchParams.set('entry', String(Date.now()));
       }}

@@ -1,6 +1,5 @@
 import streamlit as st
 
-from theme import apply_theme
 
 
 def configure_auth_page(title: str) -> None:
@@ -10,7 +9,6 @@ def configure_auth_page(title: str) -> None:
         layout="centered",
         initial_sidebar_state="collapsed",
     )
-    apply_theme(show_toggle=True)
     st.markdown(
         """
         <style>
