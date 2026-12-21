@@ -140,7 +140,7 @@ footer { border-top:1px solid var(--line); padding:44px 0 0; }
 .footer-grid { display:grid; grid-template-columns:2fr repeat(3,1fr); gap:30px; }
 .footer-grid h4 { margin:0 0 14px; }
 .footer-grid a,.footer-grid p { color:var(--muted); font-size:13px; display:block; margin:8px 0; }
-.copyright { border-top:1px solid var(--line); margin-top:34px; padding:20px 0 10px; color:var(--muted); font-size:12px; display:flex; justify-content:space-between; }
+.copyright { border-top:1px solid var(--line); margin-top:34px; padding:20px 0 0; color:var(--muted); font-size:12px; display:flex; justify-content:space-between; }
 
 @media (max-width:900px) {
     .nav-inner { grid-template-columns:1fr auto; }
