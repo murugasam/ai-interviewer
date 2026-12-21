@@ -1,4 +1,5 @@
 import os
+import uuid
 
 import streamlit as st
 import streamlit.components.v1 as components
@@ -6,6 +7,41 @@ from dotenv import load_dotenv
 
 from utils.llm_service import GroqService
 from utils.resume_parser import parse_resume, resume_too_short
+from utils.auth_service import DEMO_LIMIT, consume_demo
+
+
+def _demo_usage_key() -> str:
+    try:
+        headers = st.context.headers
+        forwarded = headers.get("X-Forwarded-For") or headers.get("x-forwarded-for")
+        if forwarded:
+            return f"ip:{forwarded.split(',')[0].strip()}"
+        remote = headers.get("X-Real-IP") or headers.get("x-real-ip")
+        if remote:
+            return f"ip:{remote}"
+    except Exception:
+        pass
+    if "demo_usage_key" not in st.session_state:
+        st.session_state.demo_usage_key = f"session:{uuid.uuid4().hex}"
+    return st.session_state.demo_usage_key
+
+
+demo_requested = st.query_params.get("demo") == "1"
+authenticated = bool(st.session_state.get("auth_user"))
+
+if not authenticated:
+    if demo_requested:
+        if not st.session_state.get("demo_authorized"):
+            allowed, used = consume_demo(_demo_usage_key())
+            if not allowed:
+                st.session_state.demo_limit_message = (
+                    f"Demo access is limited to {DEMO_LIMIT} uses."
+                )
+                st.switch_page("pages/login.py")
+            st.session_state.demo_authorized = True
+            st.session_state.demo_uses = used
+    elif not st.session_state.get("demo_authorized"):
+        st.switch_page("pages/login.py")
 
 
 # Load API keys and any supported local environment values from .env.
