@@ -26,7 +26,6 @@ def render_landing() -> str:
         <a href="#faq">FAQ</a>
       </div>
       <div class="nav-actions">
-        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch theme">◐</button>
         <a class="btn btn-outline app-route" href="/login" target="_blank" rel="noopener">Login</a>
         <a class="btn btn-primary app-route" href="/signup" target="_blank" rel="noopener">Sign up</a>
         <a class="btn btn-accent app-route" href="/dashboard?demo=1" target="_blank" rel="noopener">Try Demo</a>
@@ -192,8 +191,6 @@ def render_landing() -> str:
 (function(){{
   const root=document.documentElement;
   root.setAttribute('data-theme','light');
-  const toggle=document.getElementById('theme-toggle');
-  if(toggle) toggle.style.display='none';
   document.querySelectorAll('.app-route').forEach(function(link){{
     link.addEventListener('click',function(event){{
       event.preventDefault();
