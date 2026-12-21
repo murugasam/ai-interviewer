@@ -13,6 +13,7 @@ import streamlit as st
 from utils.auth_service import (
     DEMO_LIMIT,
     consume_demo,
+    google_auth_issues,
     google_auth_provider,
     st_user_profile,
 )
@@ -497,7 +498,7 @@ else:
 # ── Slim Top Bar (Aligned Toggle Icon + Brand) ───────────────────
 
 with st.container(border=False, key="top_nav_bar"):
-    t_btn, t_brand = st.columns([0.13, 0.87], vertical_alignment="center")
+    t_btn, t_brand = st.columns([0.09, 0.91], vertical_alignment="center")
     with t_btn:
         toggle_icon = ":material/close:" if st.session_state.nav_open else ":material/menu:"
         if st.button(
@@ -706,10 +707,12 @@ if st.session_state.nav_open:
                 width="stretch",
                 key="nav_gmail_btn",
             ):
-                provider = google_auth_provider(st.secrets)
-                if provider is None:
-                    st.session_state.gmail_setup_notice = True
+                issues = google_auth_issues(st.secrets)
+                if issues:
+                    st.session_state.gmail_setup_notice = issues
                 else:
+                    st.session_state.gmail_setup_notice = None
+                    provider = google_auth_provider(st.secrets)
                     try:
                         if provider:
                             st.login(provider)
@@ -719,11 +722,13 @@ if st.session_state.nav_open:
                         st.error(f"Gmail sign-in failed: {exc}")
 
             if st.session_state.get("gmail_setup_notice"):
-                st.info(
-                    "Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`, "
-                    "add Google OAuth credentials, and install `streamlit[auth]`.",
-                    icon=":material/info:",
-                )
+                issues = st.session_state.gmail_setup_notice
+                if isinstance(issues, list):
+                    st.warning(
+                        "**Gmail sign-in is not configured yet:**\n\n"
+                        + "\n".join(f"- {issue}" for issue in issues),
+                        icon=":material/info:",
+                    )
 
 
 # ── Stage: Onboarding (Compact Vertical WhatsApp Chat Card) ──────
@@ -911,7 +916,10 @@ if st.session_state.stage == "onboarding":
                         )
                     st.rerun()
             else:
-                st.caption("Upload your resume above and tap Start interview.")
+                st.markdown(
+                    "<div class='footer-step-hint'>Step 5 of 5 · <strong>Upload your resume</strong> above and tap Start interview</div>",
+                    unsafe_allow_html=True,
+                )
 
 
 # ── Stage: Live Interview (Text or Video) ────────────────────────

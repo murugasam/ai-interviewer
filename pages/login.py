@@ -12,6 +12,7 @@ from auth_ui import brand, configure_auth_page
 from utils.auth_service import (
     DEMO_LIMIT,
     authenticate,
+    google_auth_issues,
     google_auth_provider,
     st_user_profile,
 )
@@ -77,15 +78,15 @@ with left:
         width="stretch",
         key="login_gmail_btn",
     ):
-        provider = google_auth_provider(st.secrets)
-        if provider is None:
-            st.info(
-                "To enable **Continue with Gmail**, copy `.streamlit/secrets.toml.example` "
-                "to `.streamlit/secrets.toml`, add your Google OAuth credentials, and install "
-                "`streamlit[auth]`.",
+        issues = google_auth_issues(st.secrets)
+        if issues:
+            st.warning(
+                "**Gmail sign-in is not configured yet:**\n\n"
+                + "\n".join(f"- {issue}" for issue in issues),
                 icon=":material/info:",
             )
         else:
+            provider = google_auth_provider(st.secrets)
             try:
                 if provider:
                     st.login(provider)

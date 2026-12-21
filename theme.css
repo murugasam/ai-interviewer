@@ -62,7 +62,6 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
 
 h1, h2, h3, h4, h5, h6,
 [data-testid="stMarkdownContainer"] p,
-[data-testid="stMarkdownContainer"] span,
 label, [data-testid="stWidgetLabel"] p {
     color: var(--text-primary) !important;
 }

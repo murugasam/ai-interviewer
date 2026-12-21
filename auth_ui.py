@@ -104,15 +104,18 @@ def configure_auth_page(title: str) -> None:
             letter-spacing: -0.02em;
             margin-bottom: 22px;
         }
-        .auth-mark {
+        .auth-brand .auth-mark,
+        [data-testid="stMarkdownContainer"] .auth-brand .auth-mark,
+        [data-testid="stMarkdownContainer"] span.auth-mark {
             width: 38px;
             height: 38px;
             border-radius: 11px;
             display: grid;
             place-items: center;
-            background: #111827;
-            color: #FFFFFF;
+            background: #111827 !important;
+            color: #FFFFFF !important;
             font-size: 14px;
+            font-weight: 800;
             box-shadow: 0 6px 16px rgba(17, 24, 39, 0.16);
         }
         .auth-demo-card {

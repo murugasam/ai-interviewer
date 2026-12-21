@@ -151,6 +151,22 @@ def google_auth_provider(secrets) -> str | None:
     return None
 
 
+def google_auth_issues(secrets) -> list[str]:
+    """Return human-readable reasons why Google/Gmail login cannot start yet."""
+    import importlib.util
+
+    issues: list[str] = []
+    if importlib.util.find_spec("authlib") is None:
+        issues.append('Install the auth dependency: `pip install "streamlit[auth]"`')
+    if google_auth_provider(secrets) is None:
+        issues.append(
+            "Create `.streamlit/secrets.toml` from `.streamlit/secrets.toml.example` "
+            "with your Google OAuth `client_id`, `client_secret`, `cookie_secret`, "
+            "and matching `redirect_uri` (e.g. `http://localhost:8502/oauth2callback`)"
+        )
+    return issues
+
+
 def st_user_profile(user_obj) -> dict | None:
     """Convert Streamlit's st.user proxy into a plain user dict if signed in."""
     try:
