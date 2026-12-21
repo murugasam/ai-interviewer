@@ -36,4 +36,4 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-components.html(render_landing(), height=9000, scrolling=True)
+components.html(render_landing(), height=5900, scrolling=True)
