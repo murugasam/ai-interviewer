@@ -88,22 +88,17 @@ class GroqService:
         candidate_self_intro: str = "",
     ) -> str:
         prompt = (
-            "You are an experienced, friendly, and professional Hiring Manager "
-            f"conducting a mock interview for the role of {role}. "
-            f"The candidate's name is {name}. Below is a summary of their resume: "
+            "Act as a professional interviewer for "
+            f"{role}. Candidate: {name}. Resume summary: "
             f"{resume_summary}. "
         )
         if candidate_self_intro:
             prompt += (
-                "The candidate also gave this introduction before the resume was "
-                f"uploaded: {candidate_self_intro}. "
+                f"Candidate introduction: {candidate_self_intro}. "
             )
         prompt += (
-            "Ask one question at a time. Start with a brief "
-            "greeting and an opening question. Base your questions on both the "
-            "target role and specific projects/skills mentioned in their resume. "
-            f"After {max_questions} questions, thank the candidate and conclude "
-            "the interview."
+            "Ask one clear question at a time. Use the role and resume. "
+            f"After {max_questions} questions, thank the candidate and end."
         )
         return prompt
 
@@ -153,15 +148,13 @@ class GroqService:
         final_answer_turn = question_count >= max_questions
         if final_answer_turn:
             system_prompt += (
-                "\nThe candidate has just answered the final interview question. "
-                "Do not ask another question. Briefly acknowledge the answer, "
-                "thank the candidate, and conclude the interview."
+                "\nFinal answer received. Do not ask another question. "
+                "Acknowledge briefly, thank the candidate, and end."
             )
         else:
             system_prompt += (
-                "\nDo not reveal internal reasoning or a checklist. Ask at most "
-                "one question in this response and do not conclude the interview "
-                f"until {max_questions} questions have been asked."
+                "\nAsk at most one clear question. Do not end before "
+                f"{max_questions} questions."
             )
         groq_messages = [{"role": "system", "content": system_prompt}]
         groq_messages.extend(messages)

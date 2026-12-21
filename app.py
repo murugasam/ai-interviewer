@@ -281,9 +281,7 @@ if st.session_state.stage == "onboarding":
         st.session_state.onboarding_messages = [
             {
                 "role": "assistant",
-                "content": (
-                    "Hello! I'm your interviewer. Let me ask you a few questions."
-                ),
+                "content": "Hello! I'm your interviewer.",
             }
         ]
 
@@ -310,7 +308,7 @@ if st.session_state.stage == "onboarding":
                 st.session_state.onboarding_messages.append(
                     {
                         "role": "assistant",
-                        "content": "What should I call you?",
+                        "content": "Your name?",
                     }
                 )
             elif st.session_state.onboarding_step == "name":
@@ -319,7 +317,7 @@ if st.session_state.stage == "onboarding":
                 st.session_state.onboarding_messages.append(
                     {
                         "role": "assistant",
-                        "content": "What job role are you preparing to interview for?",
+                        "content": "Target role?",
                     }
                 )
             elif st.session_state.onboarding_step == "role":
@@ -337,7 +335,7 @@ if st.session_state.stage == "onboarding":
                 st.session_state.onboarding_messages.append(
                     {
                         "role": "assistant",
-                        "content": "Please upload your resume to continue.",
+                        "content": "Upload your resume.",
                     }
                 )
             st.rerun()
