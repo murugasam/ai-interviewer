@@ -281,7 +281,9 @@ if st.session_state.stage == "onboarding":
         st.session_state.onboarding_messages = [
             {
                 "role": "assistant",
-                "content": "Hello! I'm your interviewer.",
+                "content": (
+                    "Hello! I'm your interviewer. Let me ask you a few questions."
+                ),
             }
         ]
 
@@ -308,7 +310,7 @@ if st.session_state.stage == "onboarding":
                 st.session_state.onboarding_messages.append(
                     {
                         "role": "assistant",
-                        "content": "Your name?",
+                        "content": "What should I call you?",
                     }
                 )
             elif st.session_state.onboarding_step == "name":
@@ -317,7 +319,7 @@ if st.session_state.stage == "onboarding":
                 st.session_state.onboarding_messages.append(
                     {
                         "role": "assistant",
-                        "content": "Target role?",
+                        "content": "What job role are you preparing to interview for?",
                     }
                 )
             elif st.session_state.onboarding_step == "role":
@@ -335,7 +337,7 @@ if st.session_state.stage == "onboarding":
                 st.session_state.onboarding_messages.append(
                     {
                         "role": "assistant",
-                        "content": "Upload your resume.",
+                        "content": "upload your resume.",
                     }
                 )
             st.rerun()
@@ -343,7 +345,7 @@ if st.session_state.stage == "onboarding":
     if st.session_state.onboarding_step == "resume":
         with st.chat_message("assistant"):
             resume = st.file_uploader(
-                "Upload your PDF or DOCX resume (maximum 5 MB)",
+                "Upload your PDF or DOCX resume (maximum 20 MB)",
                 type=["pdf", "docx"],
                 key="chat_resume",
             )
@@ -363,8 +365,8 @@ if st.session_state.stage == "onboarding":
             if st.button("Start interview", type="primary", use_container_width=True):
                 if resume is None:
                     st.error("Please upload a resume.")
-                elif resume.size > 5 * 1024 * 1024:
-                    st.error("Resume exceeds the 5 MB size limit.")
+                elif resume.size > 20 * 1024 * 1024:
+                    st.error("Resume exceeds the 20 MB size limit.")
                 elif not groq_configured():
                     st.error("GROQ_API_KEY is not configured.")
                 else:
