@@ -2,19 +2,11 @@
     display: none !important;
 }
 
-/* Keep dashboard surfaces white/blue; text alone may be dark. */
-html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
-    background: #FFFFFF !important;
-}
-
-div[style*="background: rgb(14"],
-div[style*="background: rgb(17"],
-div[style*="background: rgb(24"],
-div[style*="background-color: rgb(14"],
-div[style*="background-color: rgb(17"],
-div[style*="background-color: rgb(24"] {
-    background: #FFFFFF !important;
-    background-color: #FFFFFF !important;
+[data-testid="stHeader"],
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"] {
+    display: none !important;
 }
 
 html, body,
@@ -127,9 +119,21 @@ html, body,
     box-shadow: 0 8px 24px rgba(36,87,214,.06);
 }
 
-[data-testid="stChatMessage"] [data-testid="stChatMessageAvatarAssistant"],
-[data-testid="stChatMessage"] [data-testid="stChatMessageAvatarUser"] {
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]) {
+    margin-left: auto;
+    flex-direction: row-reverse;
     background: #EEF3FF !important;
+    border-color: #B7C8F3 !important;
+}
+
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+    margin-right: auto;
+    background: #FFFFFF !important;
+}
+
+[data-testid="stChatMessageAvatarAssistant"],
+[data-testid="stChatMessageAvatarUser"] {
+    flex-shrink: 0;
 }
 
 [data-testid="stChatMessage"] p,
@@ -221,30 +225,49 @@ h1, h2, h3, h4,
     background: #FFFFFF !important;
 }
 
-[data-testid="stChatMessage"],
-[data-testid="stChatInput"],
-[data-testid="stFileUploader"],
-[data-testid="stForm"],
-[data-testid="stExpander"],
-[data-testid="stTextInput"] input,
-[data-testid="stTextArea"] textarea,
-[data-baseweb="select"] > div {
+.varsha-typing span {
+    display: inline-block;
+    animation: varsha-pulse 1s infinite;
+}
+
+[data-testid="stPills"] button,
+[data-testid="stSegmentedControl"] button {
+    border: 1.5px solid #2457D6 !important;
+    border-radius: 10px !important;
     background: #FFFFFF !important;
+    color: #111827 !important;
+    font-weight: 750;
+    min-height: 44px;
 }
 
-[data-testid="stChatInput"] [data-testid="stChatInputSubmitButton"],
-[data-testid="stButton"] button[kind="primary"],
-[data-testid="stButton"] button[kind="primaryFormSubmit"] {
+[data-testid="stPills"] button[aria-checked="true"],
+[data-testid="stSegmentedControl"] button[aria-pressed="true"] {
     background: #2457D6 !important;
-}
-
-[data-testid="stChatInput"] [data-testid="stChatInputSubmitButton"] svg,
-[data-testid="stButton"] button[kind="primary"] svg,
-[data-testid="stButton"] button[kind="primaryFormSubmit"] svg {
     color: #FFFFFF !important;
 }
 
-[data-testid="stChatMessage"] [data-testid="stChatMessageAvatarAssistant"],
-[data-testid="stChatMessage"] [data-testid="stChatMessageAvatarUser"] {
-    background: #EEF3FF !important;
+@media (max-width: 900px) {
+    [data-testid="stAppViewBlockContainer"],
+    .block-container,
+    [data-testid="stChatInput"] {
+        max-width: 100% !important;
+        width: 100% !important;
+        min-width: 0;
+    }
+    [data-testid="stChatMessage"] {
+        max-width: 88%;
+    }
+    [data-testid="stChatInput"] {
+        left: 0 !important;
+        transform: none;
+    }
+    .dashboard-topbar {
+        border-radius: 0 0 12px 12px;
+        padding: 10px 12px;
+    }
+}
+
+@keyframes varsha-pulse {
+    0%, 100% { opacity: .25; }
+    50% { opacity: 1; }
 }
