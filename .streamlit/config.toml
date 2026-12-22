@@ -1,0 +1,36 @@
+[server]
+maxUploadSize = 20
+
+[client]
+showSidebarNavigation = false
+
+[theme]
+base = "light"
+primaryColor = "#2457D6"
+backgroundColor = "#F7F9FE"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#111827"
+borderColor = "#DCE3EF"
+linkColor = "#2457D6"
+codeBackgroundColor = "#EEF3FF"
+codeTextColor = "#1946B8"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap"
+baseRadius = "12px"
+buttonRadius = "10px"
+showWidgetBorder = true
+showSidebarBorder = true
+paddingTop = "1rem"
+paddingBottom = "2rem"
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EEF3FF"
+textColor = "#111827"
+borderColor = "#DCE3EF"
+primaryColor = "#2457D6"
+linkColor = "#2457D6"
+codeBackgroundColor = "#EEF3FF"
+codeTextColor = "#1946B8"
+paddingTop = "1.25rem"
+paddingBottom = "1.25rem"

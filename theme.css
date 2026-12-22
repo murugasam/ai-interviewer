@@ -1,0 +1,201 @@
+:root,
+[data-theme="light"] {
+    --primary-color: #2457D6;
+    --primary-hover: #1946B8;
+    --background-color: #FFFFFF;
+    --secondary-background: #F5F7FC;
+    --card-background: #FFFFFF;
+    --text-primary: #111827;
+    --text-secondary: #667085;
+    --muted-text: #98A2B3;
+    --border-color: #E5EAF2;
+    --input-background: #FFFFFF;
+    --input-text: #111827;
+    --placeholder: #98A2B3;
+    --subtle-blue: #EEF3FF;
+    --disabled-background: #F2F4F7;
+}
+
+[data-theme="dark"] {
+    --primary-color: #3975FF;
+    --primary-hover: #5B8BFF;
+    --background-color: #090D18;
+    --secondary-background: #101827;
+    --card-background: #121C2E;
+    --text-primary: #F8FAFC;
+    --text-secondary: #A0AEC0;
+    --muted-text: #8492A6;
+    --border-color: #25334A;
+    --input-background: #101827;
+    --input-text: #F8FAFC;
+    --placeholder: #8492A6;
+    --subtle-blue: #142448;
+    --disabled-background: #182235;
+}
+
+html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+    background: var(--background-color) !important;
+    color: var(--text-primary) !important;
+}
+
+[data-testid="stAppViewContainer"] {
+    background: var(--background-color) !important;
+}
+
+[data-testid="stHeader"],
+[data-testid="stToolbar"] {
+    background: var(--background-color) !important;
+    color: var(--text-primary) !important;
+}
+
+[data-testid="stSidebar"],
+[data-testid="stSidebarContent"] {
+    background: var(--secondary-background) !important;
+    color: var(--text-primary) !important;
+    border-right: 1px solid var(--border-color) !important;
+}
+
+.block-container,
+[data-testid="stMainBlockContainer"] {
+    color: var(--text-primary) !important;
+}
+
+h1, h2, h3, h4, h5, h6,
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] span,
+label, [data-testid="stWidgetLabel"] p {
+    color: var(--text-primary) !important;
+}
+
+[data-testid="stCaptionContainer"],
+.stCaption,
+[data-testid="stMarkdownContainer"] small {
+    color: var(--text-secondary) !important;
+}
+
+[data-testid="stButton"] button {
+    min-height: 42px;
+    border-radius: 10px !important;
+    border: 1px solid var(--primary-color) !important;
+    background: var(--card-background) !important;
+    color: var(--text-primary) !important;
+    font-weight: 700;
+}
+
+[data-testid="stButton"] button[kind="primary"],
+[data-testid="stButton"] button[kind="primaryFormSubmit"],
+[data-testid="stFormSubmitButton"] button[kind="primary"],
+[data-testid="stFormSubmitButton"] button[kind="primaryFormSubmit"] {
+    background: var(--primary-color) !important;
+    color: #FFFFFF !important;
+    border-color: var(--primary-color) !important;
+}
+
+[data-testid="stButton"] button[kind="primary"] *,
+[data-testid="stButton"] button[kind="primaryFormSubmit"] *,
+[data-testid="stFormSubmitButton"] button[kind="primary"] *,
+[data-testid="stFormSubmitButton"] button[kind="primaryFormSubmit"] * {
+    color: #FFFFFF !important;
+    fill: #FFFFFF !important;
+}
+
+[data-testid="stButton"] button:hover {
+    border-color: var(--primary-hover) !important;
+    background: var(--subtle-blue) !important;
+}
+
+[data-testid="stButton"] button[kind="primary"]:hover,
+[data-testid="stButton"] button[kind="primaryFormSubmit"]:hover {
+    background: var(--primary-hover) !important;
+    color: #FFFFFF !important;
+}
+
+[data-testid="stButton"] button:disabled {
+    background: var(--disabled-background) !important;
+    color: var(--muted-text) !important;
+    border-color: var(--border-color) !important;
+}
+
+input,
+textarea,
+[data-baseweb="input"] input,
+[data-baseweb="textarea"] textarea,
+[data-testid="stTextInput"] input,
+[data-testid="stTextArea"] textarea,
+[data-testid="stNumberInput"] input {
+    background: var(--input-background) !important;
+    color: var(--input-text) !important;
+    border-color: var(--border-color) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--placeholder) !important;
+    opacity: 1;
+}
+
+[data-baseweb="select"] > div,
+[data-testid="stSelectbox"] > div,
+[data-testid="stMultiSelect"] > div {
+    background: var(--input-background) !important;
+    color: var(--input-text) !important;
+    border-color: var(--border-color) !important;
+}
+
+[data-baseweb="menu"],
+[data-baseweb="popover"] {
+    background: var(--card-background) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+[data-testid="stFileUploader"],
+[data-testid="stForm"] {
+    background: var(--card-background) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 14px;
+}
+
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploader"] section > div,
+[data-testid="stFileUploader"] small,
+[data-testid="stFileUploader"] span {
+    color: var(--text-secondary) !important;
+}
+
+[data-testid="stChatMessage"],
+[data-testid="stExpander"],
+[data-testid="stNotification"] {
+    background: var(--card-background) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+[data-testid="stChatInput"] {
+    background: var(--input-background) !important;
+}
+
+[data-testid="stMetric"],
+[data-testid="stMetricLabel"],
+[data-testid="stMetricValue"] {
+    color: var(--text-primary) !important;
+}
+
+[data-testid="stTable"] table,
+[data-testid="stDataFrame"] {
+    background: var(--card-background) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+[data-testid="stProgress"] > div > div {
+    background: var(--primary-color) !important;
+}
+
+a { color: var(--primary-color) !important; }
+
+*:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--primary-color) 45%, transparent) !important;
+    outline-offset: 2px;
+}
